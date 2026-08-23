@@ -1,7 +1,16 @@
-# Model weights — never commit these to git
+# Model weights — never commit these to git.
+# The evaluator fetches them fresh via download_model.sh.
 model/*.gguf
 model/*.bin
 model/*.safetensors
+
+# Doculo's local index: derived data, and it holds fragments of the user's
+# own documents. It must never end up in a public repository.
+.doculo/
+
+# Documents uploaded through the web UI. Someone's real invoices and contracts,
+# by definition — never commit them. sample_docs/ is the committed corpus.
+documents/
 
 # macOS
 .DS_Store

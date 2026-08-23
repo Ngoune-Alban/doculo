@@ -1,190 +1,195 @@
-# ADTC 2026 — Submission Template
+# Doculo
 
-This is the official template repository for the **Africa Deep Tech Challenge 2026** Laptop LLM track.
+**A private, fully offline AI assistant that answers questions from a small business's own documents.**
 
-Fork this repository, fill in the required files, and submit your repository URL via [adtc-2026.devpost.com](https://adtc-2026.devpost.com).
+Africa Deep Tech Challenge 2026 — Laptop LLM track · domain `corporate_enterprise`
 
----
-
-## ✅ Submission Checklist
-
-Before submitting, confirm every item:
-
-- [ ] Your repository is **public** on GitHub
-- [ ] `metadata.json` is fully filled in — no placeholder values remain
-- [ ] `metadata.json` contains exactly **2 test prompts** in the `test_prompts` array, written for your chosen domain
-- [ ] `download_model.sh` successfully downloads your model to `model/`
-- [ ] The downloaded file is a valid **GGUF format** (`.gguf`) weight file
-- [ ] `model/*.gguf` is listed in `.gitignore` — do **not** commit large weight files
-- [ ] `REPORT.md` is filled in with your technical writeup
-- [ ] Running `bash download_model.sh` completes without errors
-- [ ] Your model runs entirely **offline** — zero external network calls during inference
-
----
-
-## 📁 Required File Structure
+Point Doculo at a folder of invoices, contracts, leases and notes. Then ask it
+questions in plain language and get answers grounded in those files, each one
+citing the document and page it came from. No internet, no subscription, no data
+leaving the machine — on a laptop with 8 GB of RAM and no discrete GPU.
 
 ```
-your-submission/
-├── metadata.json          ← Required. Team, model, and test prompt metadata.
-├── download_model.sh      ← Required. Downloads your .gguf model weight file.
-├── REPORT.md              ← Required. Technical writeup (problem, design, benchmarks).
-├── model/
-│   └── your-model.gguf   ← Downloaded by the script above. Do NOT commit.
-└── .gitignore             ← Must exclude *.gguf and model/ from version control.
+? What are the payment terms with our rice supplier, and what is the late payment interest?
+
+  Payment is due within thirty (30) days of the invoice date, with a two percent (2%)
+  discount for settling within ten (10) days. Amounts outstanding after thirty days
+  accrue interest at 1.5% per month, calculated daily.
+
+  Source: supply_agreement_sahel_rice.pdf, page 2
 ```
 
 ---
 
-## 📝 metadata.json
+## Why this exists
 
-Fill in every field. No field should remain at its placeholder value.
+Most AI productivity tools assume fast internet, a monthly subscription in hard
+currency, and a machine that can spare 16 GB of RAM. Small and medium
+businesses are left with the alternative: digging back through folders, WhatsApp
+threads and email trying to remember what was agreed, invoiced or promised. And
+handing scanned contracts and customer ledgers to a cloud AI service is a real
+trust barrier, not a hypothetical one.
 
-```json
-{
-  "team_id": "your-team-id",
-  "domain": "coding_assistants",
-  "language_scope": ["en"],
-  "african_alpha_claim": false,
-  "budget_laptop_claim": true,
-  "submitter": {
-    "name": "your-name",
-    "email": "your-email@domain.com",
-    "github_handle": "your-github"
-  },
-  "cross_disciplinary_pairing": {
-    "discipline": "education",
-    "load_bearing": true,
-    "description": "Brief description of how your model serves a real-world domain."
-  },
-  "test_prompts": [
-    {
-      "prompt_id": "tp_001",
-      "prompt": "Your first test prompt, written for your chosen domain."
-    },
-    {
-      "prompt_id": "tp_002",
-      "prompt": "Your second test prompt, written for your chosen domain."
-    }
-  ],
-  "model": {
-    "name": "YourModel-Q4_K_M",
-    "runtime": "llama.cpp",
-    "quantization": "GGUF Q4_K_M",
-    "parameters_estimate": "1.1B",
-    "packaging": "binary_bundle"
-  },
-  "_runtime": {
-    "model_path": "model/your-model.gguf"
-  }
-}
+Doculo is built for the owner of a trading business in Douala or Nairobi who
+keeps their paperwork without accounting staff, without a CRM, and often without
+reliable connectivity.
+
+| Use case | Example question |
+|---|---|
+| Contract & invoice recall | "What were the payment terms with our rice supplier?" |
+| Pre-signing due diligence | "What did we agree about price reviews?" |
+| Customer history lookup | "What credit arrangement did we agree with Mama Ngozi?" |
+| Non-accountant oversight | "How much did we spend in Q2 and on what?" |
+
+---
+
+## How it works
+
+```
+PDFs ──► extract text (pypdf) ──► chunk, keeping page numbers
+                                        │
+                                        ▼
+                         embed each chunk  ── llama-embedding + bge-small (36 MB)
+                                        │
+                                        ▼
+                              vectors.npy + chunks.json   (local, gitignored)
+
+question ──► embed ──► cosine top-k ──► grounded prompt ──► llama-server ──► answer
+                              │                                                  │
+                              └────────────── citations ◄────────────────────────┘
+                                     (from retrieval metadata, never generated)
 ```
 
-### Field Reference
+Three design decisions worth calling out:
 
-| Field | Required | Description |
-|---|---|---|
-| `team_id` | ✅ | Your unique team ID as registered on the ADTF portal |
-| `domain` | ✅ | Your challenge track. One of: `math_scientific_reasoning`, `healthcare_medical`, `agriculture`, `creative_writing`, `coding_assistants`, `corporate_enterprise`, `autonomous_ai_agents` |
-| `language_scope` | ✅ | Array of BCP-47 language codes. Must include at least one. |
-| `african_alpha_claim` | ✅ | `true` only if claiming the African Use Case Bonus |
-| `budget_laptop_claim` | ✅ | Must be `true` — all submissions target the 8 GB RAM laptop profile |
-| `submitter.name` | ✅ | Full name of the team member submitting the run |
-| `submitter.email` | ✅ | Valid email address linked to the registered team |
-| `submitter.github_handle` | ✅ | Verifiable GitHub username |
-| `cross_disciplinary_pairing.discipline` | ✅ | The deep-tech discipline your model serves |
-| `cross_disciplinary_pairing.load_bearing` | ✅ | `true` if the pairing is integral to the submission, not cosmetic |
-| `test_prompts` | ✅ | **Exactly 2 prompts** in your chosen domain. Organizers will add 2 hidden prompts to test for overfitting. |
-| `model.runtime` | ✅ | Must be `llama.cpp`. No other runtime is accepted. |
-| `model.quantization` | ✅ | Must be a GGUF quantization format (e.g. `GGUF Q4_K_M`, `GGUF Q5_K_M`) |
-| `model.parameters_estimate` | ✅ | Approximate parameter count (e.g. `135M`, `1.1B`, `7B`) |
-| `model.packaging` | ✅ | How the model is packaged. One of: `docker_image`, `docker_build_from_repo`, `binary_bundle` |
-| `_runtime.model_path` | ✅ | Relative path from repo root to your `.gguf` file (e.g. `model/my-model.gguf`) |
+**One runtime.** Retrieval and generation both go through llama.cpp binaries
+(`llama-embedding`, `llama-server`) as subprocesses. There is no PyTorch, no
+`transformers`, no `sentence-transformers`, and nothing that compiles at install
+time — the dependency list is NumPy, pypdf, and FastAPI for the optional UI.
+
+**The model never writes a citation.** It cites by passage *number*; those
+numbers are validated against the passages actually retrieved, and the filename
+and page are filled in from retrieval metadata. A citation can point at the
+wrong passage, but it can never name a document that does not exist.
+
+**It refuses.** If nothing in the corpus clears the similarity floor, the model
+is never called and Doculo says so. Given any passage at all, a small quantized
+model tends to answer from it rather than decline.
 
 ---
 
-## 📥 download_model.sh
+## Quick start
 
-This script **must** download your model weight file to the `model/` directory.
-
-Rules:
-- Must be idempotent — safe to run multiple times without re-downloading.
-- Must work without any credentials — your weights must be publicly accessible.
-- The downloaded file path must exactly match `_runtime.model_path` in `metadata.json`.
-
-Recommended hosting options for your weights:
-- [Hugging Face](https://huggingface.co) — public model repos (free, best for GGUF files)
-- GitHub Release Assets — attach the `.gguf` file to a GitHub Release
-- Any stable public URL (GCS public bucket, S3 public object, etc.)
-
----
-
-## 📄 REPORT.md
-
-Your technical writeup. Judges and the LLM-based audit system will read this to understand your submission. Cover:
-
-1. **Problem** — What problem are you solving? Who is the target user in an African context?
-2. **Design Decisions** — What model did you start from? Why that quantization level? What alternatives did you evaluate?
-3. **Constraints** — What hardware, connectivity, or data constraints shaped your approach?
-4. **Benchmarks** — What inference speed and memory numbers did you observe on your development machine?
-
-Keep it factual and specific. One to three pages is ideal.
-
----
-
-## 🧪 Local Testing
-
-The ADTC profiler is open source. Install it directly from the official repository:
+Requires Python 3.11+ and llama.cpp on PATH (`brew install llama.cpp`, or build
+from [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp)).
 
 ```bash
-pip install "git+https://github.com/Africa-Deep-Tech-Foundation/adtc-profiler.git"
+pip install -r requirements.txt
+
+bash download_model.sh              # the submitted LLM  (~940 MB)
+bash download_embedding_model.sh    # the retrieval encoder (~36 MB)
+
+python -m app ingest sample_docs    # index the bundled sample corpus
+python -m app ask "How much did we spend in Q2 2026?"
 ```
 
-Then run a local smoke test before submitting:
+To check a checkout end to end — prerequisites, submission files, git hygiene,
+ingestion and the grounded-QA regression set:
 
 ```bash
-# 1. Download your weights
-bash download_model.sh
-
-# 2. Run the profiler in participant mode
-adtc-profiler run \
-  --submission . \
-  --mode participant \
-  --output submission.json \
-  --skip-accuracy
-
-# 3. Review your report
-cat submission.json
+bash scripts/verify.sh          # add --fast to skip the model-dependent checks
 ```
 
-A valid run produces a `submission.json` with `"measured_on": "participant_laptop"`.
+Other commands:
 
-The profiler source code, including the thermal monitoring logic and scoring formulas, is publicly readable at:
-[github.com/Africa-Deep-Tech-Foundation/adtc-profiler](https://github.com/Africa-Deep-Tech-Foundation/adtc-profiler)
+```bash
+python -m app chat        # interactive; the model stays loaded between questions
+python -m app status      # what is indexed
+python -m app serve       # local web UI on http://127.0.0.1:8000 (drag PDFs in to add them)
+python -m app -v ask "…"  # show retrieval scores; * marks the cited passages
+```
+
+Re-running `ingest` is incremental: documents are fingerprinted by their
+extracted text, so only new or genuinely edited files are re-embedded — and
+re-exporting a PDF without changing a word costs nothing. Edit a contract,
+re-ingest, ask the same question, and the answer changes with it.
+
+The web UI accepts drag-and-drop PDFs, which land in `documents/` (gitignored —
+your own contracts should never be committed) and are indexed immediately without
+a restart. The index spans every folder it has been pointed at, so uploading does
+not displace the sample corpus.
+
+### Sample corpus
+
+`sample_docs/` holds ten PDFs for a fictional Douala trading business:
+
+| Document | Contains |
+|---|---|
+| `supply_agreement_sahel_rice.pdf` | price per sack, payment terms, price-revision clause |
+| `invoice_SRT_2026_0142.pdf`, `invoice_KM_2026_0087.pdf` | two suppliers, different terms (30 vs 45 days) |
+| `warehouse_lease_bassa.pdf` | rent, deposit, notice period, who repairs what |
+| `microfinance_loan_agreement.pdf` | facility, collateral pledged, early-settlement fee, default |
+| `stock_insurance_policy.pdf` | cover, exclusions, deductible, claim window |
+| `customs_clearing_invoice.pdf` | duty, VAT, free storage days before demurrage |
+| `generator_maintenance_contract.pdf` | annual fee, scope, exclusions |
+| `expenses_q2_2026.pdf` | quarterly expense table |
+| `customer_notes_ngozi.pdf` | ungrammatical notes on customer credit |
+
+They are deliberately awkward in the ways real SME paperwork is awkward: the
+supplier's name differs between contract and invoice, one amount appears in both
+words and figures, and XAF 26,000 appears in two unrelated places — a palm-oil
+quote and the revised rice price.
+
+`demo_docs/` holds two more that are **not** indexed at the start — a supplier
+price-revision notice and an invoice applying that new price early. Add them
+during a demo to show answers and citations changing with the knowledge base.
+Regenerate everything with `python scripts/make_sample_docs.py`.
+
+Questions the corpus answers well:
+
+```
+Does our insurance cover water damage from a roof leak?
+What did we pledge as security for the loan, and what happens if we miss two repayments?
+How many free storage days do we get at the port before demurrage?
+What is the early settlement fee on the loan?
+Who is responsible for repairing the warehouse roof?
+```
 
 ---
 
-## ⚠️ Rules
+## ADTC submission
 
-1. **Public repository required.** Your repository must be public at the time of evaluation.
-2. **No model weights in git.** Add `*.gguf` and `model/` to your `.gitignore`. The evaluator downloads weights fresh via `download_model.sh`.
-3. **100% offline during evaluation.** Your model must run with zero external network dependencies during our testing window. `download_model.sh` runs before the profiler starts, but once profiling begins, no outbound requests are permitted.
-4. **llama.cpp only.** All models must use GGUF weights and run through `llama.cpp`. No other runtime is supported by our evaluation framework.
-5. **8 GB RAM limit.** Your model must run within the standard laptop profile (4 vCPU, 8 GB RAM, integrated GPU only). Out-of-memory errors during evaluation result in automatic disqualification.
-6. **No size restriction.** There is no parameter count or file size cap — but the 8 GB RAM constraint is strict. Plan your quantization level accordingly.
-7. **Two test prompts required.** Your `metadata.json` must include exactly 2 prompts in the `test_prompts` array. Organizers will generate 2 additional hidden prompts within your domain. All 4 are used for scoring.
+| File | Purpose |
+|---|---|
+| `metadata.json` | Team, model and test-prompt metadata |
+| `download_model.sh` | Fetches the submitted `.gguf` to `model/`, checksum-verified |
+| `REPORT.md` | Technical writeup: problem, design decisions, constraints, benchmarks |
+| `app/` | The Doculo application (not profiled — see REPORT.md) |
+| `DEMO.md` | Reproducible demo script, with the verified question bank and known limitations |
+
+Model weights are never committed; `model/*.gguf` is gitignored and the
+evaluator fetches them fresh.
+
+To profile locally against the official harness:
+
+```bash
+pip install -r requirements-dev.txt
+adtc-profiler run --submission . --mode participant --output submission.json --skip-accuracy
+```
 
 ---
 
-## 🆘 Support
+## Limitations
 
-Open an issue in this repository or contact the ADTF team at challenge@africadeeptech.org.
+- **PDFs with a text layer only.** Pages that are pure scans are skipped with a
+  warning; OCR is not implemented.
+- **Single-turn questions.** Each question is answered independently; there is no
+  conversational follow-up yet.
+- **English corpus.** The retrieval encoder is English; French document support
+  is the next step, and matters for Central and West African SMEs.
+- **No cross-document arithmetic.** Doculo reports figures it finds. It does not
+  add up totals that no document states.
 
-View the full eligibility rules at [adtc-2026.devpost.com/rules](https://adtc-2026.devpost.com/rules).
+## License
 
----
-
-## 📄 License
-
-This template is licensed under the terms of the [GNU GPL v3 License](LICENSE).
-
+GNU GPL v3 — see [LICENSE](LICENSE).

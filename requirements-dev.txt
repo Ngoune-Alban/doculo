@@ -1,0 +1,10 @@
+-r requirements.txt
+
+# Regenerating the sample document set (scripts/make_sample_docs.py). Not needed
+# to run Doculo — the PDFs are committed.
+reportlab>=4.1
+
+# Local profiling against the official ADTC harness.
+# adtc-profiler pulls in llama-cpp-python and lm-eval and compiles from source,
+# so it is a dev-only dependency and never imported by the app.
+adtc-profiler @ git+https://github.com/Africa-Deep-Tech-Foundation/adtc-profiler.git

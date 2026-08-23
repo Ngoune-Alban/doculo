@@ -1,37 +1,37 @@
 {
-  "team_id": "your-team-id",
-  "domain": "coding_assistants",
-  "language_scope": ["en"],
+  "team_id": "litanu",
+  "domain": "corporate_enterprise",
+  "language_scope": ["en", "fr"],
   "african_alpha_claim": false,
   "budget_laptop_claim": true,
   "submitter": {
-    "name": "your-name",
-    "email": "your-email@domain.com",
-    "github_handle": "your-github"
+    "name": "Alban Ngoune",
+    "email": "alban.tyrex@gmail.com",
+    "github_handle": "Ngoune-Alban"
   },
   "cross_disciplinary_pairing": {
-    "discipline": "education",
+    "discipline": "small business & entrepreneurship",
     "load_bearing": true,
-    "description": "Brief description of how your model serves a real-world domain."
+    "description": "Doculo answers plain-language questions about a small business's own invoices, contracts, leases and handwritten-style notes, citing the document and page each answer came from. African SME owners keep this paperwork without accounting staff, without a CRM, and often without reliable connectivity or the budget for a per-seat cloud subscription; sending scanned contracts and customer ledgers to a third-party API is also a trust barrier in its own right. The pairing is load-bearing because the domain dictates the engineering: retrieval-grounded answers with verifiable citations rather than free generation, a strict refusal path when the corpus does not contain the answer, and a total footprint that leaves an 8 GB laptop usable for the rest of the working day."
   },
   "test_prompts": [
     {
       "prompt_id": "tp_001",
-      "prompt": "Write a Python function that reads a CSV file and returns the column with the highest mean value."
+      "prompt": "You are a careful assistant for a small business. Using ONLY the context passages below, answer the question in two or three sentences. Copy figures, dates and terms exactly as they appear. If the context does not contain the answer, reply exactly: \"Not found in the provided documents.\"\n\nCONTEXT:\n[1] (supply_agreement_sahel_rice.pdf, page 2) Payment shall be made within thirty (30) days of the date of invoice, by bank transfer to the account nominated by the Supplier. A discount of two percent (2%) applies to invoices settled within ten (10) days of the invoice date. Amounts outstanding after the thirty day period accrue interest at 1.5% per month, calculated daily, until settled in full.\n[2] (invoice_SRT_2026_0142.pdf, page 1) Invoice number: SRT/2026/0142. Invoice date: 3 June 2026. Due date: 3 July 2026. Total due 7,011,900 XAF.\n\nQUESTION: What are the payment terms with this supplier, what discount is available for settling early, and what interest rate applies to amounts still outstanding after the due date?"
     },
     {
       "prompt_id": "tp_002",
-      "prompt": "Explain the difference between a list and a tuple in Python, and give one example where each is the better choice."
+      "prompt": "You are a careful assistant for a small business. Using ONLY the context passages below, answer the question in two or three sentences. Copy figures exactly as they appear. If the context does not contain the answer, reply exactly: \"Not found in the provided documents.\"\n\nCONTEXT:\n[1] (expenses_q2_2026.pdf, page 1) Expense summary Q2 2026 (April-June). Stock purchases - rice: April 4,900,000; May 5,145,000; June 5,880,000. Stock purchases - flour and oil: May 2,765,000. Warehouse rent: April 450,000; May 450,000; June 450,000. Transport and fuel, quarter: 1,180,000. Wages - 3 staff, quarter: 2,340,000. Electricity and water, quarter: 365,000. Generator maintenance, June: 185,000. Mobile money and bank charges, quarter: 97,500. Total 24,207,500 XAF. Largest single category is stock purchases at XAF 18,690,000, being 77% of quarterly expenditure. Rent is fixed at XAF 1,350,000 per quarter. Transport rose 18% against Q1 2026 following the fuel price increase in April.\n\nQUESTION: Explain this quarter's spending to an owner who is not an accountant. Start with the total for the quarter, then name the largest single category with its amount, then say what happened to transport costs and why."
     }
   ],
   "model": {
-    "name": "SmolLM2-135M-Instruct-Q4_K_M",
+    "name": "Qwen2.5-1.5B-Instruct-Q4_K_S",
     "runtime": "llama.cpp",
-    "quantization": "GGUF Q4_K_M",
-    "parameters_estimate": "135M",
+    "quantization": "GGUF Q4_K_S",
+    "parameters_estimate": "1.54B",
     "packaging": "binary_bundle"
   },
   "_runtime": {
-    "model_path": "model/SmolLM2-135M-Instruct-Q4_K_M.gguf"
+    "model_path": "model/Qwen2.5-1.5B-Instruct-Q4_K_S.gguf"
   }
 }

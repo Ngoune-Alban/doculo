@@ -1,0 +1,13 @@
+# Doculo runtime dependencies.
+#
+# Deliberately short. Inference is llama.cpp binaries invoked as subprocesses,
+# so there is no torch, no transformers, no sentence-transformers and nothing
+# that compiles at install time. On a budget laptop, a 2 GB dependency download
+# is its own kind of barrier.
+numpy>=1.26
+pypdf>=4.2
+
+# Local web UI only — the CLI (`python -m app ask`) needs neither.
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
